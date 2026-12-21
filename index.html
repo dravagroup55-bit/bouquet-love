@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#080b23">
+  <link rel="icon" href="data:,">
+  <title>Bouquet</title>
+  <style>
+    * { box-sizing:border-box; }
+    html, body { width:100%; height:100%; margin:0; overflow:hidden; background:#05071a; }
+    body { display:grid; place-items:center; }
+    video {
+      width:100%; height:100%; object-fit:contain;
+      background:#05071a;
+    }
+    #play {
+      position:fixed; z-index:2; inset-inline-end:max(18px,env(safe-area-inset-right));
+      bottom:max(18px,env(safe-area-inset-bottom));
+      border:1px solid rgba(255,255,255,.35); border-radius:999px;
+      background:rgba(8,9,26,.72); color:#fff;
+      backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px);
+      padding:12px 18px; font:600 14px Arial,sans-serif;
+      cursor:pointer; opacity:.92;
+    }
+    #credit {
+      position:fixed; z-index:2; left:50%; bottom:max(18px,env(safe-area-inset-bottom));
+      transform:translateX(-50%);
+      color:rgba(255,255,255,.78); font:11px Arial,sans-serif;
+      letter-spacing:.12em; text-transform:uppercase;
+      text-shadow:0 1px 6px #000; white-space:nowrap;
+    }
+    #finale {
+      position:absolute; z-index:3; inset:0; display:none;
+      place-items:center; background:radial-gradient(circle at 50% 58%, #4b1639 0%, #150817 42%, #05071a 100%);
+      overflow:hidden;
+    }
+    #finale.show { display:grid; animation:fadeIn 1.2s ease both; }
+    @keyframes fadeIn { from { opacity:0; } to { opacity:1; } }
+    .love {
+      position:relative; z-index:2; margin:0; text-align:center;
+      color:#ffe4ed; font-size:clamp(42px,12vw,96px);
+      letter-spacing:.04em; text-shadow:0 0 18px #ff75ad, 0 0 45px #d64d8d;
+      animation:lovePulse 2.4s ease-in-out infinite;
+    }
+    @keyframes lovePulse { 50% { transform:scale(1.05); } }
+    .finale-controls {
+      position:absolute; z-index:5; left:50%; bottom:max(28px,env(safe-area-inset-bottom));
+      transform:translateX(-50%); display:flex; gap:10px;
+    }
+    .finale-controls button {
+      border:1px solid rgba(255,255,255,.35); border-radius:999px;
+      background:rgba(8,9,26,.72); color:#fff;
+      backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px);
+      padding:11px 16px; font:600 13px Arial,sans-serif;
+      cursor:pointer; white-space:nowrap;
+    }
+    .bloom {
+      position:absolute; width:42px; height:42px;
+      animation:rise 5s ease-in infinite;
+    }
+    .bloom::before {
+      content:""; position:absolute; inset:0;
+      background:#ff8fbb;
+      clip-path:polygon(50% 18%,61% 38%,84% 28%,74% 50%,94% 61%,70% 68%,72% 92%,50% 76%,28% 92%,30% 68%,6% 61%,26% 50%,16% 28%,39% 38%);
+      filter:drop-shadow(0 0 7px #ff66a5);
+    }
+    @keyframes rise {
+      0% { transform:translateY(110vh) rotate(0deg) scale(.7); opacity:0; }
+      15% { opacity:1; }
+      100% { transform:translateY(-20vh) rotate(260deg) scale(1.15); opacity:.15; }
+    }
+  </style>
+</head>
+<body>
+  <video id="bouquet" src="bouquet.mp4" autoplay muted playsinline preload="auto"></video>
+  <div id="credit">MADE BY MAHMOUD HASSAN</div>
+  <div id="finale" aria-label="Love You">
+    <h1 class="love">LOVE YOU</h1>
+    <div class="finale-controls">
+      <button id="replay" type="button">إعادة تشغيل المقطع ↻</button>
+      <button id="musicToggle" type="button">تشغيل الموسيقى ♡</button>
+    </div>
+  </div>
+  <button id="play" type="button" aria-label="تشغيل الموسيقى">تشغيل الموسيقى ♡</button>
+  <script>
+    const video=document.getElementById('bouquet');
+    const play=document.getElementById('play');
+    const finale=document.getElementById('finale');
+    const replay=document.getElementById('replay');
+    const musicToggle=document.getElementById('musicToggle');
+    function updateMusicButton(){
+      musicToggle.textContent=video.muted?'تشغيل الموسيقى ♡':'إغلاق الموسيقى ×';
+    }
+    for(let i=0;i<30;i++){
+      const bloom=document.createElement('i');
+      bloom.className='bloom';
+      bloom.style.left=(Math.random()*100)+'%';
+      bloom.style.animationDelay=(Math.random()*5)+'s';
+      bloom.style.animationDuration=(4+Math.random()*4)+'s';
+      bloom.style.opacity=String(.55+Math.random()*0.45);
+      finale.appendChild(bloom);
+    }
+    video.addEventListener('ended',()=>{
+      finale.classList.add('show');
+      play.hidden=true;
+      document.getElementById('credit').hidden=true;
+      updateMusicButton();
+    });
+    play.addEventListener('click',async()=>{
+      try{
+        video.muted=!video.muted;
+        await video.play();
+        play.hidden=!video.muted;
+        play.textContent=video.muted?'تشغيل الموسيقى ♡':'إغلاق الموسيقى ×';
+      }catch(error){
+        play.textContent='اضغط مرة أخرى';
+      }
+    });
+    replay.addEventListener('click',async()=>{
+      finale.classList.remove('show');
+      document.getElementById('credit').hidden=false;
+      video.currentTime=0;
+      await video.play();
+      play.hidden=false;
+      play.textContent=video.muted?'تشغيل الموسيقى ♡':'إغلاق الموسيقى ×';
+    });
+    musicToggle.addEventListener('click',async()=>{
+      video.muted=!video.muted;
+      updateMusicButton();
+      await video.play();
+    });
+  </script>
+</body>
+</html>
